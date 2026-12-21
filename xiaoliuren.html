@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小六壬 · 掐指一算</title>
+<style>
+  :root{
+    --paper:#f6f0e4;
+    --paper-2:#fbf7ed;
+    --ink:#3b3026;
+    --ink-soft:#6f6150;
+    --red:#a83232;
+    --red-dark:#7d2222;
+    --gold:#b98b3a;
+    --gold-soft:#e3d2ae;
+    --line:#d9c9a8;
+    --shadow:0 6px 24px rgba(90,66,34,.10);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    min-height:100vh;
+    background:
+      radial-gradient(circle at 10% 10%, rgba(185,139,58,.07), transparent 35%),
+      radial-gradient(circle at 90% 80%, rgba(168,50,50,.05), transparent 35%),
+      var(--paper);
+    color:var(--ink);
+    font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+    line-height:1.65;
+  }
+  .wrap{max-width:1020px;margin:0 auto;padding:36px 20px 64px;}
+
+  header{text-align:center;margin-bottom:30px;}
+  .seal{
+    display:inline-block;
+    width:52px;height:52px;line-height:52px;
+    border:2px solid var(--red);color:var(--red);
+    border-radius:8px;font-family:"STKaiti","KaiTi",serif;
+    font-size:26px;font-weight:bold;
+    transform:rotate(-4deg);margin-bottom:10px;
+    background:rgba(168,50,50,.04);
+  }
+  h1{
+    margin:0;font-family:"STSong","SimSun","Noto Serif SC",serif;
+    font-size:34px;letter-spacing:6px;color:var(--ink);font-weight:700;
+  }
+  .subtitle{color:var(--ink-soft);font-size:14px;letter-spacing:2px;margin-top:6px;}
+
+  .card{
+    background:var(--paper-2);
+    border:1px solid var(--line);
+    border-radius:14px;
+    box-shadow:var(--shadow);
+    padding:22px 24px;
+    margin-bottom:20px;
+  }
+  .card-title{
+    font-family:"STSong","SimSun",serif;
+    font-size:18px;font-weight:700;letter-spacing:2px;
+    margin:0 0 16px;padding-left:12px;
+    border-left:4px solid var(--red);
+  }
+
+  /* 输入区 */
+  .input-row{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end;}
+  .field{display:flex;flex-direction:column;gap:6px;}
+  .field label{font-size:13px;color:var(--ink-soft);font-weight:600;}
+  .field input{
+    font-size:16px;padding:10px 12px;
+    border:1px solid var(--line);border-radius:8px;
+    background:#fff;color:var(--ink);
+    font-family:inherit;outline:none;
+  }
+  .field input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(185,139,58,.15);}
+  button.primary{
+    padding:11px 32px;font-size:16px;font-weight:700;letter-spacing:2px;
+    color:#fff;background:var(--red);border:none;border-radius:8px;
+    cursor:pointer;transition:.18s;font-family:inherit;
+  }
+  button.primary:hover{background:var(--red-dark);transform:translateY(-1px);}
+  .ghost-btn{
+    padding:8px 14px;font-size:13px;color:var(--ink-soft);
+    background:transparent;border:1px solid var(--line);border-radius:6px;
+    cursor:pointer;font-family:inherit;
+  }
+  .ghost-btn:hover{border-color:var(--gold);color:var(--ink);}
+  .hint{font-size:12px;color:#9a8b76;margin:12px 0 0;}
+
+  /* 农历信息条 */
+  .lunar-bar{
+    display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;
+    background:linear-gradient(100deg,#f3e7cd,#faf4e6);
+    border:1px solid var(--gold-soft);border-radius:10px;
+    padding:12px 16px;margin-bottom:18px;
+  }
+  .lunar-bar .tag{
+    font-size:12px;color:#fff;background:var(--gold);
+    padding:2px 9px;border-radius:4px;letter-spacing:1px;
+  }
+  .lunar-bar .txt{font-family:"STSong","SimSun",serif;font-size:17px;font-weight:700;}
+
+  /* 结果区 */
+  .result-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:20px;}
+  @media(max-width:760px){.result-grid{grid-template-columns:1fr;}}
+
+  .step-card{
+    border:1px solid var(--line);border-radius:10px;
+    padding:14px 16px;margin-bottom:12px;background:#fffdf8;
+  }
+  .step-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+  .step-no{
+    width:26px;height:26px;line-height:26px;text-align:center;
+    border-radius:50%;background:var(--red);color:#fff;font-size:13px;font-weight:700;
+  }
+  .step-head h3{margin:0;font-size:16px;font-family:"STSong","SimSun",serif;letter-spacing:1px;}
+  .step-formula{font-size:12px;color:var(--ink-soft);margin-left:auto;}
+  .step-path{
+    font-size:12px;color:#8a7a64;margin:10px 0 8px;
+    line-height:2.1;word-break:break-all;
+  }
+  .step-path sup{font-size:9px;color:var(--gold);margin-left:1px;}
+  .arrow{color:var(--line);margin:0 3px;}
+  .step-result{font-size:14px;}
+  .step-result b{
+    color:var(--red);font-size:17px;font-family:"STSong","SimSun",serif;
+    margin-left:4px;
+  }
+
+  .final-card{
+    text-align:center;border:1px solid var(--red);
+    border-radius:12px;padding:20px 16px;
+    background:linear-gradient(160deg,#fff9ee,#f7ebd6);
+    position:relative;overflow:hidden;
+  }
+  .final-card::before{
+    content:"";position:absolute;inset:6px;border:1px dashed var(--gold-soft);
+    border-radius:8px;pointer-events:none;
+  }
+  .final-label{font-size:12px;color:var(--ink-soft);letter-spacing:4px;}
+  .final-name{
+    font-family:"STKaiti","KaiTi","STSong",serif;
+    font-size:52px;font-weight:700;color:var(--red);
+    line-height:1.25;margin:4px 0;
+  }
+  .final-meta{font-size:12px;color:var(--gold);letter-spacing:1px;}
+  .final-text{
+    font-size:13px;color:var(--ink-soft);text-align:left;
+    margin-top:14px;padding-top:12px;border-top:1px solid var(--line);
+  }
+  .final-text b{color:var(--ink);}
+
+  .finger-card{margin-top:0;}
+  .finger-card svg{width:100%;max-width:360px;display:block;margin:0 auto;}
+  .fdot circle{fill:#e6d5b4;stroke:#a98645;stroke-width:2;transition:.25s;}
+  .fdot text{font-size:12px;fill:#6f6150;text-anchor:middle;font-family:"STSong","SimSun",serif;}
+  .fdot.active circle{fill:var(--red);stroke:var(--red-dark);r:11;filter:drop-shadow(0 0 6px rgba(168,50,50,.5));}
+  .fdot.active text{fill:var(--red);font-weight:700;}
+  #thumb{fill:none;stroke:var(--red);stroke-width:9;stroke-linecap:round;opacity:.85;transition:.3s;}
+
+  /* 速查表 */
+  table{width:100%;border-collapse:collapse;font-size:13px;}
+  th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;}
+  th{color:var(--ink-soft);font-weight:700;font-size:12px;letter-spacing:1px;border-bottom:2px solid var(--gold-soft);}
+  td.god{font-family:"STSong","SimSun",serif;font-size:16px;font-weight:700;color:var(--red);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .kw{color:var(--gold);font-weight:600;}
+
+  /* 时辰对照表 */
+  .shi-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:12px;}
+  @media(max-width:760px){.shi-grid{grid-template-columns:repeat(3,1fr);}}
+  .shi-item{
+    border:1px solid var(--line);border-radius:8px;padding:8px 4px;
+    text-align:center;background:#fffdf8;transition:.2s;
+  }
+  .shi-item .zhi{
+    font-family:"STSong","SimSun",serif;font-size:15px;font-weight:700;color:var(--ink);
+  }
+  .shi-item .num{
+    display:inline-block;background:var(--gold-soft);color:var(--red-dark);
+    border-radius:4px;font-size:11px;padding:0 6px;margin-left:3px;
+  }
+  .shi-item .range{font-size:11px;color:var(--ink-soft);margin-top:3px;line-height:1.4;}
+  .shi-item.active{border-color:var(--red);background:#fff3e8;box-shadow:0 0 0 2px rgba(168,50,50,.12);}
+  .shi-item.active .zhi{color:var(--red);}
+  .shi-item.active .num{background:var(--red);color:#fff;}
+
+  .rules{font-size:13px;color:var(--ink-soft);}
+  .rules code{
+    background:#f0e6d2;color:var(--red);padding:1px 6px;border-radius:4px;
+    font-family:Consolas,monospace;font-size:12px;
+  }
+  .ethic-intro{font-size:13px;color:var(--ink-soft);margin:0 0 16px;}
+  .ethic-list{display:grid;gap:12px;}
+  @media(min-width:760px){.ethic-list{grid-template-columns:repeat(3,1fr);}}
+  .ethic-item{
+    border:1px solid var(--line);border-radius:10px;padding:14px 16px;
+    background:#fffdf8;
+  }
+  .ethic-head{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+  .ethic-idx{
+    width:24px;height:24px;line-height:24px;text-align:center;border-radius:50%;
+    background:var(--gold-soft);color:var(--red-dark);
+    font-family:"STSong","SimSun",serif;font-size:13px;font-weight:700;
+  }
+  .ethic-head h3{margin:0;font-size:16px;font-family:"STSong","SimSun",serif;letter-spacing:1px;}
+  .ethic-tag{
+    margin-left:auto;font-size:11px;color:var(--red);border:1px solid var(--red);
+    border-radius:4px;padding:1px 6px;white-space:nowrap;
+  }
+  .ethic-item p{margin:0;font-size:12px;color:var(--ink-soft);line-height:1.95;}
+  footer{text-align:center;color:#a2947e;font-size:12px;margin-top:28px;letter-spacing:1px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="seal">壬</div>
+    <h1>小六壬</h1>
+    <div class="subtitle">掐指一算 · 月上起日，日上起时</div>
+  </header>
+
+  <!-- 占断戒律 -->
+  <section class="card">
+    <h2 class="card-title">占断三戒</h2>
+    <p class="ethic-intro">小六壬虽为掐指小术，其占断之道与古筮同源，贵在诚敬专一。《易》曰「初筮告，再三渎，渎则不告」，正此之谓。起课之前，请先守以下三戒：</p>
+    <div class="ethic-list">
+      <div class="ethic-item">
+        <div class="ethic-head">
+          <span class="ethic-idx">壹</span><h3>一事一占</h3><span class="ethic-tag">忌 · 渎占</span>
+        </div>
+        <p>卦不重占，占不再三。同一事体，一卦既定，吉凶自见；若因结果不称心意而反复起课，冀得吉兆，是谓渎占。渎则神不告，卦反失真。故凡占一事，止于一卦，勿以私念数渎。</p>
+      </div>
+      <div class="ethic-item">
+        <div class="ethic-head">
+          <span class="ethic-idx">贰</span><h3>无事不占</h3><span class="ethic-tag">忌 · 妄占</span>
+        </div>
+        <p>占以决疑，非以遣闷。必也事有可疑、心有未决，然后卜之。若无实指之事，或因闲寂、焦躁、戏弄而试卦，是谓妄占。妄占则心神散乱，卦无的矢，虽得吉凶亦不足凭。</p>
+      </div>
+      <div class="ethic-item">
+        <div class="ethic-head">
+          <span class="ethic-idx">叁</span><h3>心念专一</h3><span class="ethic-tag">忌 · 疑占</span>
+        </div>
+        <p>占贵乎诚，诚则灵。起课之时，当敛心静虑，将所问之事明确于胸，凝神一志而叩之。若半信半疑，抱「算着玩」之心，或心猿意马、所问含糊，是谓疑占。疑则机不接通，卦象游移，占之无益。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 输入 -->
+  <section class="card">
+    <h2 class="card-title">起课</h2>
+    <div class="input-row">
+      <div class="field">
+        <label for="dateInput">公历日期</label>
+        <input type="date" id="dateInput" value="">
+      </div>
+      <div class="field">
+        <label for="timeInput">问卦时间</label>
+        <input type="time" id="timeInput" value="">
+      </div>
+      <button class="ghost-btn" id="nowBtn">读取当前时刻</button>
+      <button class="primary" id="calcBtn">起 课</button>
+    </div>
+    <p class="hint">子时按 23:00–次日 01:00 计，日期以所选公历日为准。</p>
+  </section>
+
+  <!-- 结果 -->
+  <div id="result" hidden>
+    <div class="lunar-bar">
+      <span class="tag">农历</span>
+      <span class="txt" id="lunarText"></span>
+      <span class="tag" style="background:var(--red)">时辰</span>
+      <span class="txt" id="shiText"></span>
+    </div>
+
+    <div class="result-grid">
+      <div class="card">
+        <h2 class="card-title">三步演算</h2>
+        <div id="steps"></div>
+      </div>
+
+      <div>
+        <div class="final-card">
+          <div class="final-label">最 终 落 卦</div>
+          <div class="final-name" id="finalName"></div>
+          <div class="final-meta" id="finalMeta"></div>
+          <div class="final-text" id="finalText"></div>
+        </div>
+        <div class="card finger-card" style="margin-top:20px;">
+          <h2 class="card-title">掐指定位</h2>
+          <svg id="fingerSvg" viewBox="0 0 360 250" aria-label="小六壬掐指位置图">
+            <!-- 掌 -->
+            <rect x="76" y="140" width="208" height="98" rx="42" fill="#f2e4c9" stroke="#b98b3a" stroke-width="2"/>
+            <!-- 四指 -->
+            <rect x="100" y="42" width="34" height="120" rx="17" fill="#fbf3e2" stroke="#b98b3a" stroke-width="2"/>
+            <rect x="158" y="30" width="34" height="132" rx="17" fill="#fbf3e2" stroke="#b98b3a" stroke-width="2"/>
+            <rect x="216" y="42" width="34" height="120" rx="17" fill="#fbf3e2" stroke="#b98b3a" stroke-width="2"/>
+            <rect x="274" y="62" width="34" height="100" rx="17" fill="#fbf3e2" stroke="#b98b3a" stroke-width="2"/>
+            <!-- 拇指（动态指向落点） -->
+            <path id="thumb" d="M 96 216 Q 100 180 122 150"/>
+            <!-- 六神位 -->
+            <g class="fdot" data-i="0"><circle cx="122" cy="150" r="9"/><text x="122" y="176">大安</text></g>
+            <g class="fdot" data-i="1"><circle cx="180" cy="150" r="9"/><text x="180" y="176">留连</text></g>
+            <g class="fdot" data-i="2"><circle cx="238" cy="150" r="9"/><text x="238" y="176">速喜</text></g>
+            <g class="fdot" data-i="3"><circle cx="122" cy="62" r="9"/><text x="122" y="38">赤口</text></g>
+            <g class="fdot" data-i="4"><circle cx="180" cy="50" r="9"/><text x="180" y="26">小吉</text></g>
+            <g class="fdot" data-i="5"><circle cx="238" cy="62" r="9"/><text x="238" y="38">空亡</text></g>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 六神速查 -->
+  <section class="card">
+    <h2 class="card-title">六神速查</h2>
+    <table>
+      <thead><tr><th>卦名</th><th>序</th><th>五行 / 神煞</th><th>关键词</th><th>简断</th></tr></thead>
+      <tbody id="godTable"></tbody>
+    </table>
+  </section>
+
+  <!-- 规则 -->
+  <section class="card">
+    <h2 class="card-title">起课规则</h2>
+    <div class="rules">
+      <p>六神固定循环：<code>大安(1) → 留连(2) → 速喜(3) → 赤口(4) → 小吉(5) → 空亡(6)</code>，周而复始。</p>
+      <p>时辰编号：<code>子1 丑2 寅3 卯4 辰5 巳6 午7 未8 申9 酉10 戌11 亥12</code>，各时辰对应时间如下：</p>
+      <div class="shi-grid" id="shiGrid"></div>
+      <p>起月：大安起正月，数到农历月；起日：从月落点起初一，数到农历日；起时：从日落点起子时，数到问卦时辰。三数相加循环，最终落点即结果。</p>
+    </div>
+  </section>
+
+  <footer>小六壬 · 传统掐指起课演示 · 仅供娱乐参考</footer>
+</div>
+
+<script>
+/* ---------- 农历换算（1900-2100） ---------- */
+const lunarInfo = [
+0x04bd8,0x04ae0,0x0a570,0x054d5,0x0d260,0x0d950,0x16554,0x056a0,0x09ad0,0x055d2,
+0x04ae0,0x0a5b6,0x0a4d0,0x0d250,0x1d255,0x0b540,0x0d6a0,0x0ada2,0x095b0,0x14977,
+0x04970,0x0a4b0,0x0b4b5,0x06a50,0x06d40,0x1ab54,0x02b60,0x09570,0x052f2,0x04970,
+0x06566,0x0d4a0,0x0ea50,0x06e95,0x05ad0,0x02b60,0x186e3,0x092e0,0x1c8d7,0x0c950,
+0x0d4a0,0x1d8a6,0x0b550,0x056a0,0x1a5b4,0x025d0,0x092d0,0x0d2b2,0x0a950,0x0b557,
+0x06ca0,0x0b550,0x15355,0x04da0,0x0a5b0,0x14573,0x052b0,0x0a9a8,0x0e950,0x06aa0,
+0x0aea6,0x0ab50,0x04b60,0x0aae4,0x0a570,0x05260,0x0f263,0x0d950,0x05b57,0x056a0,
+0x096d0,0x04dd5,0x04ad0,0x0a4d0,0x0d4d4,0x0d250,0x0d558,0x0b540,0x0b5a0,0x195a6,
+0x095b0,0x049b0,0x0a974,0x0a4b0,0x0b27a,0x06a50,0x06d40,0x0af46,0x0ab60,0x09570,
+0x04af5,0x04970,0x064b0,0x074a3,0x0ea50,0x06b58,0x055c0,0x0ab60,0x096d5,0x092e0,
+0x0c960,0x0d954,0x0d4a0,0x0da50,0x07552,0x056a0,0x0abb7,0x025d0,0x092d0,0x0cab5,
+0x0a950,0x0b4a0,0x0baa4,0x0ad50,0x055d9,0x04ba0,0x0a5b0,0x15176,0x052b0,0x0a930,
+0x07954,0x06aa0,0x0ad50,0x05b52,0x04b60,0x0a6e6,0x0a4e0,0x0d260,0x0ea65,0x0d530,
+0x05aa0,0x076a3,0x096d0,0x04afb,0x04ad0,0x0a4d0,0x1d0b6,0x0d250,0x0d520,0x0dd45,
+0x0b5a0,0x056d0,0x055b2,0x049b0,0x0a577,0x0a4b0,0x0aa50,0x1b255,0x06d20,0x0ada0,
+0x14b63,0x09370,0x049f8,0x04970,0x064b0,0x168a6,0x0ea50,0x06b20,0x1a6c4,0x0aae0,
+0x0a2e0,0x0d2e3,0x0c960,0x0d557,0x0d4a0,0x0da50,0x05d55,0x056a0,0x0a6d0,0x055d4,
+0x052d0,0x0a9b8,0x0a950,0x0b4a0,0x0b6a6,0x0ad50,0x055a0,0x0aba4,0x0a5b0,0x052b0,
+0x0b273,0x06930,0x07337,0x06aa0,0x0ad50,0x14b55,0x04b60,0x0a570,0x054e4,0x0d160,
+0x0e968,0x0d520,0x0daa0,0x16aa6,0x056d0,0x04ae0,0x0a9d4,0x0a2d0,0x0d150,0x0f252,
+0x0d520
+];
+const GAN=['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'];
+const ZHI=['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥'];
+const MONTH_CN=['正','二','三','四','五','六','七','八','九','十','冬','腊'];
+const DAY_CN=['初一','初二','初三','初四','初五','初六','初七','初八','初九','初十',
+  '十一','十二','十三','十四','十五','十六','十七','十八','十九','二十',
+  '廿一','廿二','廿三','廿四','廿五','廿六','廿七','廿八','廿九','三十'];
+function leapMonth(y){return lunarInfo[y-1900]&0xf;}
+function leapDays(y){return leapMonth(y)?((lunarInfo[y-1900]&0x10000)?30:29):0;}
+function monthDays(y,m){return (lunarInfo[y-1900]&(0x10000>>m))?30:29;}
+function lunarYearDays(y){
+  let s=348;
+  for(let i=0x8000;i>0x8;i>>=1) s+=(lunarInfo[y-1900]&i)?1:0;
+  return s+leapDays(y);
+}
+function solarToLunar(date){
+  let offset=Math.round((Date.UTC(date.getFullYear(),date.getMonth(),date.getDate())-Date.UTC(1900,0,31))/86400000);
+  let temp=0,i=1900;
+  for(;i<2101&&offset>0;i++){temp=lunarYearDays(i);offset-=temp;}
+  if(offset<0){offset+=temp;i--;}
+  const year=i, leap=leapMonth(year);
+  let isLeap=false;
+  for(i=1;i<13&&offset>0;i++){
+    if(leap>0&&i===leap+1&&!isLeap){--i;isLeap=true;temp=leapDays(year);}
+    else temp=monthDays(year,i);
+    if(isLeap&&i===leap+1)isLeap=false;
+    offset-=temp;
+  }
+  if(offset===0&&leap>0&&i===leap+1){if(isLeap)isLeap=false;else{isLeap=true;--i;}}
+  if(offset<0){offset+=temp;--i;}
+  return {year,month:i,day:offset+1,isLeap};
+}
+
+/* ---------- 小六壬 ---------- */
+const GODS=['大安','留连','速喜','赤口','小吉','空亡'];
+const SHICHEN=[
+  {z:'子',n:1, t:'23:00–次日 01:00'},
+  {z:'丑',n:2, t:'01:00–03:00'},
+  {z:'寅',n:3, t:'03:00–05:00'},
+  {z:'卯',n:4, t:'05:00–07:00'},
+  {z:'辰',n:5, t:'07:00–09:00'},
+  {z:'巳',n:6, t:'09:00–11:00'},
+  {z:'午',n:7, t:'11:00–13:00'},
+  {z:'未',n:8, t:'13:00–15:00'},
+  {z:'申',n:9, t:'15:00–17:00'},
+  {z:'酉',n:10,t:'17:00–19:00'},
+  {z:'戌',n:11,t:'19:00–21:00'},
+  {z:'亥',n:12,t:'21:00–23:00'}
+];
+const GOD_INFO=[
+  {n:'大安',i:1,w:'木 · 青龙',kw:'安定 · 静守',txt:'身不动时，诸事平稳。宜静不宜动，久候自有好消息；求谋、出行、官司皆主迟缓而吉。'},
+  {n:'留连',i:2,w:'水 · 玄武',kw:'拖延 · 反复',txt:'卒未归时，事多牵绊。宜耐心周旋，不可急进；主事情纠缠、消息迟滞，久则自明。'},
+  {n:'速喜',i:3,w:'火 · 朱雀',kw:'喜讯 · 迅速',txt:'人即至时，好消息将至。事宜速办，机不可失；主路途畅通、书信即来、求财有得。'},
+  {n:'赤口',i:4,w:'金 · 白虎',kw:'口舌 · 争执',txt:'官事凶时，防口舌官非。宜谨言慎行，以和为贵；主惊恐、争讼、小人作梗，诸事宜慎。'},
+  {n:'小吉',i:5,w:'木 · 六合',kw:'和合 · 小喜',txt:'人来喜时，事多顺遂。有贵人相助，婚姻和合；主求谋有成、行人将至、百事皆吉。'},
+  {n:'空亡',i:6,w:'土 · 勾陈',kw:'落空 · 虚耗',txt:'音信稀时，事难成实。多主虚耗，宜另作打算；主求事无果、人未归、财物落空。'}
+];
+function shichenIndex(h){return Math.floor(((h+1)%24)/2)+1;}
+function stepPath(startIdx,count){
+  const a=[];
+  for(let k=1;k<=count;k++) a.push(GODS[(startIdx+k-1)%6]+'<sup>'+k+'</sup>');
+  return a.join('<span class="arrow">→</span>');
+}
+function renderTable(){
+  document.getElementById('godTable').innerHTML=GOD_INFO.map(g=>
+    `<tr><td class="god">${g.n}</td><td>${g.i}</td><td>${g.w}</td><td class="kw">${g.kw}</td><td>${g.txt}</td></tr>`
+  ).join('');
+  document.getElementById('shiGrid').innerHTML=SHICHEN.map(s=>
+    `<div class="shi-item"><div><span class="zhi">${s.z}</span><span class="num">${s.n}</span></div><div class="range">${s.t}</div></div>`
+  ).join('');
+}
+
+function calculate(){
+  const ds=document.getElementById('dateInput').value;
+  const ts=document.getElementById('timeInput').value;
+  if(!ds||!ts){alert('请填写完整的公历日期和时间');return;}
+  const [y,m,d]=ds.split('-').map(Number);
+  const [hh,mm]=ts.split(':').map(Number);
+  const date=new Date(y,m-1,d);
+  if(y<1900||y>2100){alert('日期需在 1900 年至 2100 年之间');return;}
+
+  const l=solarToLunar(date);
+  const sc=shichenIndex(hh);
+  const mIdx=(l.month-1)%6;
+  const dIdx=(mIdx+l.day-1)%6;
+  const tIdx=(dIdx+sc-1)%6;
+
+  const monthLabel=(l.isLeap?'闰':'')+MONTH_CN[l.month-1]+'月';
+  document.getElementById('lunarText').textContent=
+    `${GAN[(l.year-4)%10]}${ZHI[(l.year-4)%12]}年 ${monthLabel} ${DAY_CN[l.day-1]}`;
+  document.getElementById('shiText').textContent=`${ZHI[sc-1]}时（第 ${sc} 步，${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}）`;
+
+  const steps=[
+    {no:'一',name:'起月',formula:`大安起正月 · 数到 ${monthLabel}（${l.month}）`,start:0,count:l.month,end:mIdx},
+    {no:'二',name:'起日',formula:`从${GODS[mIdx]}起初一 · 数到${DAY_CN[l.day-1]}（${l.day}）`,start:mIdx,count:l.day,end:dIdx},
+    {no:'三',name:'起时',formula:`从${GODS[dIdx]}起子时 · 数到${ZHI[sc-1]}时（${sc}）`,start:dIdx,count:sc,end:tIdx}
+  ];
+  document.getElementById('steps').innerHTML=steps.map(s=>`
+    <div class="step-card">
+      <div class="step-head">
+        <span class="step-no">${s.no}</span><h3>${s.name}</h3>
+        <span class="step-formula">${s.formula}</span>
+      </div>
+      <div class="step-path">${stepPath(s.start,s.count)}</div>
+      <div class="step-result">落点：<b>${GODS[s.end]}</b></div>
+    </div>`).join('');
+
+  const gi=GOD_INFO[tIdx];
+  document.getElementById('finalName').textContent=gi.n;
+  document.getElementById('finalMeta').textContent=`第 ${gi.i} 位 · ${gi.w}`;
+  document.getElementById('finalText').innerHTML=`<b>${gi.kw}</b>　${gi.txt}`;
+
+  // 时辰对照表高亮
+  document.querySelectorAll('.shi-item').forEach((el,ix)=>el.classList.toggle('active',ix===sc-1));
+
+  // 掐指图高亮
+  document.querySelectorAll('.fdot').forEach(el=>{
+    el.classList.toggle('active',Number(el.dataset.i)===tIdx);
+  });
+  const pos=[[122,150],[180,150],[238,150],[122,62],[180,50],[238,62]][tIdx];
+  document.getElementById('thumb').setAttribute('d',
+    `M 96 216 Q 100 ${Math.round((216+pos[1])/2)} ${pos[0]} ${pos[1]}`);
+
+  document.getElementById('result').hidden=false;
+}
+
+document.getElementById('nowBtn').addEventListener('click',()=>{
+  const now=new Date();
+  const p=n=>String(n).padStart(2,'0');
+  document.getElementById('dateInput').value=
+    `${now.getFullYear()}-${p(now.getMonth()+1)}-${p(now.getDate())}`;
+  document.getElementById('timeInput').value=`${p(now.getHours())}:${p(now.getMinutes())}`;
+});
+document.getElementById('calcBtn').addEventListener('click',calculate);
+document.addEventListener('keydown',e=>{if(e.key==='Enter')calculate();});
+
+renderTable();
+if(document.getElementById('dateInput').value && document.getElementById('timeInput').value) calculate();
+</script>
+</body>
+</html>
